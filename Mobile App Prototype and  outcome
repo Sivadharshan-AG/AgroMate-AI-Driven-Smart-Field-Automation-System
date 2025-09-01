@@ -1,0 +1,27 @@
+Mobile App Prototype
+For a hackathon, a simple Android app built with MIT App Inventor or Thunkable is a great choice. These block-based programming tools allow you to quickly create a UI with Bluetooth connectivity without writing extensive code.
+
+App Logic (MIT App Inventor Blocks):
+
+Connect Button: Scans for Bluetooth devices and connects to the HC-05 module.
+
+Irrigation ON/OFF Button: When pressed, sends the string "IRRIGATION_ON" or "IRRIGATION_OFF" via Bluetooth.
+
+Fertilizer ON/OFF Button: Sends "FERTILIZER_ON" or "FERTILIZER_OFF".
+
+Status Button: Sends "STATUS" and updates labels on the app screen based on the data received from the Arduino (e.g., WATER_LEVEL=543).
+
+Voice Control: Use the built-in "Speech Recognizer" component to convert spoken commands into text, which can then be sent to the Arduino. This is a very impressive feature for a hackathon.
+
+4. Project Outcome & Pitch
+As the project lead, your pitch should highlight these key points:
+
+Problem: Labor dependency and high costs in agriculture.
+
+Solution: AgroMate, an affordable, automated system.
+
+Key Features: Automatic irrigation (simulating an AI model based on water level), remote control via mobile app, and voice control.
+
+Impact: Reduced labor costs, efficient resource management (water and fertilizer), and increased crop yield.
+
+Future Scope: Integration with real weather data, soil moisture sensors, and cloud-based AI models for more precise predictions.
