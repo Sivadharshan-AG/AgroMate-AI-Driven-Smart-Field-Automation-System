@@ -1,0 +1,38 @@
+Arduino Code
+This code handles all the core functionalities. It listens for commands from the mobile app via Bluetooth and also performs scheduled, automated tasks.
+
+Hardware Setup:
+
+Bluetooth Module (HC-05):
+
+VCC -> 5V
+
+GND -> GND
+
+TX -> Arduino RX (Pin 0)
+
+RX -> Arduino TX (Pin 1)
+
+Solenoid Valve Relay:
+
+VCC -> 5V
+
+GND -> GND
+
+IN -> Arduino Digital Pin 2 (e.g., IRRIGATION_PIN)
+
+Fertilizer Pump Relay:
+
+VCC -> 5V
+
+GND -> GND
+
+IN -> Arduino Digital Pin 3 (e.g., FERTILIZER_PIN)
+
+Water Level Sensor:
+
+VCC -> 5V
+
+GND -> GND
+
+Signal -> Arduino Analog Pin A0 (e.g., WATER_LEVEL_PIN)
