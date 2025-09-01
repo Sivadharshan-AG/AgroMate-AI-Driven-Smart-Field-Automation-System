@@ -1,0 +1,14 @@
+This project uses an Arduino to create a prototype of an AI-driven smart field automation system. The "AI-driven" aspect for a hackathon is typically simulated by using pre-trained thresholds or simple machine learning models (like a basic decision tree) to trigger actions, rather than a complex neural network on a microcontroller. This solution focuses on a modular design for easy implementation and demonstration.
+
+1. System Architecture
+The system is composed of several key modules:
+
+Central Control Unit: An Arduino Uno or Mega, which is the brain.
+
+Water Management: A water level sensor and a solenoid valve controlled by a relay module.
+
+Fertilizer Management: A pump and a relay module for dispensing fertilizer.
+
+User Interface: A Bluetooth module (HC-05) for wireless communication with a mobile app.
+
+Power Supply: A 5V power supply for the Arduino and sensor
