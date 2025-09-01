@@ -1,0 +1,145 @@
+AgroMate.ino
+
+C
+
+// ===========================================
+//     AgroMate - Smart Field Automation System
+// ===========================================
+
+#include <SoftwareSerial.h>
+
+// --- PIN DEFINITIONS ---
+#define IRRIGATION_PIN 2     // Digital pin for irrigation solenoid valve relay
+#define FERTILIZER_PIN 3     // Digital pin for fertilizer pump relay
+#define WATER_LEVEL_PIN A0   // Analog pin for water level sensor
+
+// --- COMMUNICATION ---
+SoftwareSerial bluetooth(10, 11); // RX, TX pins for Bluetooth module
+
+// --- SYSTEM STATE VARIABLES ---
+long irrigationStartTime = 0;
+long fertilizerStartTime = 0;
+bool isIrrigationOn = false;
+bool isFertilizerOn = false;
+
+// --- AI/ML SIMULATION THRESHOLDS ---
+// These values would be determined by a simple ML model in a more advanced system
+const int WATER_LEVEL_THRESHOLD = 500; // Value for "low" water level (0-1023)
+const long DEFAULT_IRRIGATION_DURATION = 15000; // 15 seconds in milliseconds
+const long DEFAULT_FERTILIZER_DURATION = 5000;  // 5 seconds in milliseconds
+const long AUTO_CHECK_INTERVAL = 60000;         // Check water level every 1 minute
+long lastCheckTime = 0;
+
+void setup() {
+    Serial.begin(9600);
+    bluetooth.begin(9600);
+
+    pinMode(IRRIGATION_PIN, OUTPUT);
+    pinMode(FERTILIZER_PIN, OUTPUT);
+
+    digitalWrite(IRRIGATION_PIN, HIGH);   // Ensure valve is off (relay is active low)
+    digitalWrite(FERTILIZER_PIN, HIGH);   // Ensure pump is off
+
+    Serial.println("AgroMate System Initialized.");
+}
+
+void loop() {
+    // --- 1. HANDLE BLUETOOTH COMMANDS ---
+    if (bluetooth.available()) {
+        String command = bluetooth.readStringUntil('\n');
+        handleCommand(command);
+    }
+
+    // --- 2. AUTOMATED TASKS (AI/ML SIMULATION) ---
+    // Timer-based irrigation
+    if (isIrrigationOn && (millis() - irrigationStartTime > DEFAULT_IRRIGATION_DURATION)) {
+        stopIrrigation();
+        Serial.println("Auto irrigation stopped.");
+    }
+
+    // Timer-based fertilizer dispensing
+    if (isFertilizerOn && (millis() - fertilizerStartTime > DEFAULT_FERTILIZER_DURATION)) {
+        stopFertilizer();
+        Serial.println("Auto fertilizer stopped.");
+    }
+
+    // Water level monitoring
+    if (millis() - lastCheckTime > AUTO_CHECK_INTERVAL) {
+        lastCheckTime = millis();
+        int waterLevel = analogRead(WATER_LEVEL_PIN);
+        Serial.print("Water Level: ");
+        Serial.println(waterLevel);
+        
+        if (waterLevel < WATER_LEVEL_THRESHOLD && !isIrrigationOn) {
+            Serial.println("AI detected low water level. Starting auto irrigation.");
+            startIrrigation(DEFAULT_IRRIGATION_DURATION);
+        }
+    }
+}
+
+// --- FUNCTION DEFINITIONS ---
+void handleCommand(String cmd) {
+    cmd.trim(); // Remove leading/trailing whitespace
+    Serial.print("Received command: ");
+    Serial.println(cmd);
+
+    if (cmd.equals("IRRIGATION_ON")) {
+        startIrrigation(DEFAULT_IRRIGATION_DURATION);
+    } else if (cmd.equals("IRRIGATION_OFF")) {
+        stopIrrigation();
+    } else if (cmd.equals("FERTILIZER_ON")) {
+        startFertilizer(DEFAULT_FERTILIZER_DURATION);
+    } else if (cmd.equals("FERTILIZER_OFF")) {
+        stopFertilizer();
+    } else if (cmd.equals("STATUS")) {
+        sendState();
+    }
+}
+
+void startIrrigation(long duration) {
+    if (!isIrrigationOn) {
+        digitalWrite(IRRIGATION_PIN, LOW); // Turn on valve
+        isIrrigationOn = true;
+        irrigationStartTime = millis();
+        bluetooth.println("STATUS: IRRIGATION_ON");
+        Serial.println("Irrigation started.");
+    }
+}
+
+void stopIrrigation() {
+    if (isIrrigationOn) {
+        digitalWrite(IRRIGATION_PIN, HIGH); // Turn off valve
+        isIrrigationOn = false;
+        bluetooth.println("STATUS: IRRIGATION_OFF");
+        Serial.println("Irrigation stopped.");
+    }
+}
+
+void startFertilizer(long duration) {
+    if (!isFertilizerOn) {
+        digitalWrite(FERTILIZER_PIN, LOW); // Turn on pump
+        isFertilizerOn = true;
+        fertilizerStartTime = millis();
+        bluetooth.println("STATUS: FERTILIZER_ON");
+        Serial.println("Fertilizer dispensing started.");
+    }
+}
+
+void stopFertilizer() {
+    if (isFertilizerOn) {
+        digitalWrite(FERTILIZER_PIN, HIGH); // Turn off pump
+        isFertilizerOn = false;
+        bluetooth.println("STATUS: FERTILIZER_OFF");
+        Serial.println("Fertilizer dispensing stopped.");
+    }
+}
+
+void sendState() {
+    int waterLevel = analogRead(WATER_LEVEL_PIN);
+    String status = "STATUS:";
+    status += isIrrigationOn ? "IRRIGATION_ON," : "IRRIGATION_OFF,";
+    status += isFertilizerOn ? "FERTILIZER_ON," : "FERTILIZER_OFF,";
+    status += "WATER_LEVEL=";
+    status += waterLevel;
+    bluetooth.println(status);
+}
